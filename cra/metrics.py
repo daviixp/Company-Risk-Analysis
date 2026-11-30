@@ -77,6 +77,24 @@ METRICS: list[MetricDef] = [
         "(capital expenditure is not deducted).",
         "Revenue of zero or less makes a margin undefined."),
     MetricDef(
+        "fcf_margin", "Free cash flow margin", "Cash generation",
+        "(Operating cash flow - Capital expenditures) / Revenue", "%", "free_cash_flow", "revenue",
+        "Cents of cash left per dollar of revenue after paying for property, plant and equipment.",
+        "Shows whether the business funds its own investment. Persistently negative values mean reliance on cash "
+        "reserves, borrowing, or equity.",
+        "Heavy investment years (data centers, stores) depress it by design. Excludes acquisitions, leases paid in "
+        "kind, and capitalized software outside PP&E.",
+        "Revenue of zero or less makes a margin undefined."),
+    MetricDef(
+        "debt_to_equity", "Debt to equity", "Balance sheet leverage", "Total debt / Shareholders' equity", "x",
+        "total_debt", "shareholders_equity",
+        "Borrowings per dollar of shareholders' equity. Unlike liabilities, debt carries contractual interest.",
+        "Higher means more financial leverage. Compare with interest costs and cash flow in the debt footnote.",
+        "Total debt here excludes lease liabilities (unless inside the company's own tag) and is assembled from tags "
+        "that companies use inconsistently; check the evidence components. Buybacks shrink equity and raise it.",
+        "Shareholders' equity is zero or negative (deficit), so debt/equity has no meaningful interpretation; "
+        "use the debt and cash-flow figures directly."),
+    MetricDef(
         "revenue_growth", "Revenue growth", "Growth", "Current annual revenue / Prior annual revenue - 1", "%",
         "revenue", "revenue_prior",
         "Year-over-year change in annual revenue.",

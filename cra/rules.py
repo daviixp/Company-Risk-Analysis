@@ -45,6 +45,11 @@ RULES: list[RuleDef] = [
             "The core business consumed cash; the shortfall must be funded by cash on hand, borrowing, or equity.",
             "Large one-off payments (tax deposits, legal settlements) can make a single year negative.",
             "What absorbed operating cash (working capital, losses, one-off payments) and how was it funded?"),
+    RuleDef("negative_free_cash_flow", "Negative free cash flow", "Free cash flow (OCF minus capex) below zero",
+            None, None, None,
+            "Operations did not cover investment spending; the gap was funded from cash, debt, or equity.",
+            "Deliberate expansion (new stores, data centers) can make free cash flow negative for growing companies.",
+            "Is the shortfall from weak operating cash flow or a planned investment cycle? Read the capex discussion in MD&A."),
     RuleDef("low_current_ratio", "Low current ratio", "Current ratio below {t}x", "current_ratio_min", 1.0,
             "Current ratio floor (x)",
             "Current obligations exceed current assets, so liquidity depends on continued cash generation or credit.",
@@ -136,6 +141,15 @@ def evaluate_rules(facts: dict[tuple[str, date], Fact], metric_list: list[Metric
             out.append(_not_evaluable("negative_operating_cash_flow", p,
                                       f"Operating cash flow {ocf.status if ocf else 'missing'}",
                                       (ocf.fact_id,) if ocf else ()))
+        # 3b. negative free cash flow
+        fcf = facts.get(("free_cash_flow", p))
+        if fcf and fcf.ok:
+            out.append(RuleResult("negative_free_cash_flow", p, "triggered" if fcf.value < 0 else "not_triggered",
+                                  fcf.value, 0.0, f"Free cash flow {fmt.usd(fcf.value)}", (fcf.fact_id,)))
+        else:
+            out.append(_not_evaluable("negative_free_cash_flow", p,
+                                      f"Free cash flow unavailable: {fcf.notes[0] if fcf and fcf.notes else 'not computed'}",
+                                      (fcf.fact_id,) if fcf else ()))
         # 4. low current ratio
         cr = _metric(metrics, "current_ratio", p)
         if cr and cr.ok:

@@ -5,7 +5,7 @@ on:
   pull_request:
 
 jobs:
-  offline-tests:
+  engine-and-api:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,3 +16,19 @@ jobs:
       - run: pip install -r requirements.txt
       # Offline suite only: live SEC checks need a declared User-Agent and network access.
       - run: python -m pytest
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build   # type-check (tsc --noEmit) + production build
+      - run: npm test

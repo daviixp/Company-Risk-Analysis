@@ -8,12 +8,12 @@ from .models import Analysis
 from .rules import RULE_DEFS, RULES, coverage
 
 LIMITATIONS = [
-    "Screens seven numerical signals from annual 10-K XBRL data. It does not read 10-K text: risk factors, MD&A, "
+    "Screens a small set of numerical signals from annual 10-K XBRL data. It does not read 10-K text: risk factors, MD&A, "
     "debt covenants, litigation, going-concern language, and footnotes are NOT reviewed.",
     "Values are as originally reported in each year's 10-K. Amendments (10-K/A) and later restatements are "
     "detected and disclosed, not merged. The dataset is not point-in-time tested for backtesting.",
-    "Total liabilities are not interest-bearing debt. No debt, EBITDA, interest-coverage, or free-cash-flow "
-    "measures are computed in this version.",
+    "Total liabilities are not interest-bearing debt. Total debt is assembled from inconsistently used tags and "
+    "excludes leases; EBITDA, interest coverage, and quick ratio are not computed in this version.",
     "Thresholds are generic screening cutoffs. Industry and business model change what is normal (retailers often "
     "run current ratios below 1.0x).",
     "Not a credit rating, bankruptcy prediction, or investment recommendation.",
@@ -65,8 +65,8 @@ def deterministic_memo(a: Analysis) -> str:
         lines += ["", "> **SYNTHETIC DEMO.** Fernwood Provisions Co. is fictional. Every number is invented."]
 
     lines += ["", f"## What changed: {fmt.fye(cur)} vs {fmt.fye(prev)}" if prev else "## Latest fiscal year", ""]
-    order = ["revenue_growth", "net_margin", "ocf_margin", "current_ratio", "cash_ratio",
-             "liabilities_to_assets", "liabilities_to_equity"]  # narrative order: growth, profit, liquidity, leverage
+    order = ["revenue_growth", "net_margin", "ocf_margin", "fcf_margin", "current_ratio", "cash_ratio",
+             "liabilities_to_assets", "liabilities_to_equity", "debt_to_equity"]  # narrative order: growth, profit, liquidity, leverage
     lines += [_change_line(a, mid, cur, prev) for mid in order]
 
     triggered = [r for r in a.rules if r.status == "triggered"]
@@ -77,7 +77,7 @@ def deterministic_memo(a: Analysis) -> str:
         lines += [f"- **{RULE_DEFS[r.rule_id].name}:** {r.detail}.{_cite(r.evidence_id)}" for r in latest_hits]
     else:
         lines.append(f"No screening rule triggered for {fmt.fye(cur)}. That is not evidence of low risk: the rules "
-                     f"cover seven numerical signals only.")
+                     f"cover {len(RULES)} numerical signals only.")
     earlier = [r for r in triggered if r.period_end != cur]
     if earlier:
         lines += ["", "Earlier years:"]

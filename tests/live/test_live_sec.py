@@ -26,13 +26,16 @@ def test_ciks_match_sec_official_mapping(client):
 
 
 @pytest.mark.parametrize("ticker", list(SUPPORTED))
-def test_live_analysis_is_complete_and_consistent(client, ticker):
+def test_live_company_passes_the_admission_gate(client, ticker):
+    """The gate every supported company must pass: 5 verified 10-Ks, no conflicting facts or period mismatches,
+    liabilities reconcile, and the core inputs present every year. Debt-split warnings are allowed (disclosed)."""
     a = analyze(fetch_live(ticker, client), 5)
     assert len(a.periods) == 5
     assert all(f.verified and f.index_url for f in a.filings.values())
-    assert not [i for i in a.issues if i.category in ("conflict", "reconciliation", "period_mismatch")]
-    assert all(a.fact(k, p).ok for p in a.periods for k in ("revenue", "net_income", "total_assets",
-                                                             "total_liabilities", "shareholders_equity"))
+    assert not [i for i in a.issues if i.category in ("conflict", "period_mismatch", "duplicate_period")]
+    assert not [i for i in a.issues if i.category == "reconciliation" and i.line_item != "total_debt"]
+    assert all(a.fact(k, p).ok for p in a.periods for k in ("revenue", "net_income", "operating_cash_flow",
+                                                             "total_assets", "total_liabilities", "shareholders_equity"))
 
 
 def test_identity_reproduces_reported_liabilities_where_tagged(client):

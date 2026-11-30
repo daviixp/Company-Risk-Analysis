@@ -16,6 +16,8 @@ The dataset deliberately contains the messy cases the selection policy must hand
   * a restated comparative: FY2024 revenue 4,600 originally, 4,550 in the FY2025 10-K
   * a missing tag: no cash fact in FY2025 -> cash ratio unavailable
   * no total-liabilities tag in FY2025 -> derived from the balance-sheet identity
+  * debt: no short-term borrowings tag in FY2022 (assumed none, disclosed); FY2025 tags DebtCurrent only
+  * negative free cash flow in FY2024 and FY2025
 Hand-calculated expected results live in tests/test_demo_fixture.py.
 """
 
@@ -69,6 +71,11 @@ BS = {  # balance sheet (instants)
     2025: (3750, 1500, 1875, None, None, 850),
 }
 RESTATED_COMPARATIVE = {(2025, 2024, "revenue"): 4550}  # FY2025 10-K restates FY2024 revenue
+CAPEX = {2020: 180, 2021: 200, 2022: 250, 2023: 300, 2024: 260, 2025: 150}
+DEBT = {  # short-term borrowings, current portion of LTD, noncurrent LTD (USD millions)
+    2020: (40, 100, 550), 2021: (50, 100, 600), 2022: (None, 100, 700), 2023: (120, 150, 800),
+    2024: (300, 150, 900), 2025: (350, 150, 1000),
+}
 
 facts: dict[str, dict] = {}
 
@@ -103,6 +110,15 @@ for accn, form, filed, fy in FILINGS:
             ocf_values = (ocf,)
         for v in ocf_values:
             add("NetCashProvidedByUsedInOperatingActivities", v, accn, form, filed, fy, FYE[year], start(year))
+        add("PaymentsToAcquirePropertyPlantAndEquipment", CAPEX[year], accn, form, filed, fy, FYE[year], start(year))
+        stb, ltdc, ltdn = DEBT[year]
+        if fy == 2025:  # FY2025 10-K tags only its own total of current debt (DebtCurrent) - preferred route
+            add("DebtCurrent", stb + ltdc, accn, form, filed, fy, FYE[year])
+        else:
+            if stb is not None and fy != 2022:  # FY2022 10-K tags no short-term borrowings (assumed-none case)
+                add("ShortTermBorrowings", stb, accn, form, filed, fy, FYE[year])
+            add("LongTermDebtCurrent", ltdc, accn, form, filed, fy, FYE[year])
+        add("LongTermDebtNoncurrent", ltdn, accn, form, filed, fy, FYE[year])
         assets, ca, cl, cash, liab, eq = BS[year]
         add("Assets", assets, accn, form, filed, fy, FYE[year])
         add("LiabilitiesAndStockholdersEquity", assets, accn, form, filed, fy, FYE[year])

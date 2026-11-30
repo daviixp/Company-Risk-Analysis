@@ -19,19 +19,35 @@ class Company:
     cik: int | None  # None for the synthetic demo company
     fiscal_year_note: str
     synthetic: bool = False
+    sector: str = ""
 
     @property
     def cik10(self) -> str:
         return f"{self.cik:010d}" if self.cik is not None else ""
 
 
-SUPPORTED: dict[str, Company] = {
-    "AAPL": Company("AAPL", "Apple Inc.", 320193, "52/53-week year ending the last Saturday of September"),
-    "MSFT": Company("MSFT", "Microsoft Corporation", 789019, "Fiscal year ends June 30"),
-    "WMT": Company("WMT", "Walmart Inc.", 104169, "Fiscal year ends January 31"),
-    "KO": Company("KO", "The Coca-Cola Company", 21344, "Fiscal year ends December 31"),
-    "NKE": Company("NKE", "NIKE, Inc.", 320187, "Fiscal year ends May 31"),
-}
+TECH, RETAIL, STAPLES, CONSUMER, HEALTH = ("Technology", "Retail", "Consumer staples", "Consumer brands", "Health care")
+
+# Large US non-financial filers. Added only after passing the automated checks in tests/live (5 verified annual
+# filings, every core input present, no conflicts). Captive-finance industrials (e.g. Caterpillar), banks and
+# insurers are excluded: their balance sheets need a different framework.
+SUPPORTED: dict[str, Company] = {c.ticker: c for c in [
+    Company("AAPL", "Apple Inc.", 320193, "52/53-week year ending the last Saturday of September", sector=TECH),
+    Company("MSFT", "Microsoft Corporation", 789019, "Fiscal year ends June 30", sector=TECH),
+    Company("GOOGL", "Alphabet Inc.", 1652044, "Fiscal year ends December 31", sector=TECH),
+    Company("META", "Meta Platforms, Inc.", 1326801, "Fiscal year ends December 31", sector=TECH),
+    Company("NVDA", "NVIDIA Corporation", 1045810, "52/53-week year ending the last Sunday of January", sector=TECH),
+    Company("AMZN", "Amazon.com, Inc.", 1018724, "Fiscal year ends December 31", sector=RETAIL),
+    Company("WMT", "Walmart Inc.", 104169, "Fiscal year ends January 31", sector=RETAIL),
+    Company("COST", "Costco Wholesale Corporation", 909832, "52/53-week year ending the Sunday nearest August 31", sector=RETAIL),
+    Company("HD", "The Home Depot, Inc.", 354950, "52/53-week year ending the Sunday nearest January 31", sector=RETAIL),
+    Company("KO", "The Coca-Cola Company", 21344, "Fiscal year ends December 31", sector=STAPLES),
+    Company("PEP", "PepsiCo, Inc.", 77476, "52/53-week year ending the last Saturday of December", sector=STAPLES),
+    Company("PG", "The Procter & Gamble Company", 80424, "Fiscal year ends June 30", sector=STAPLES),
+    Company("NKE", "NIKE, Inc.", 320187, "Fiscal year ends May 31", sector=CONSUMER),
+    Company("MCD", "McDonald's Corporation", 63908, "Fiscal year ends December 31", sector=CONSUMER),
+    Company("JNJ", "Johnson & Johnson", 200406, "52/53-week year ending the Sunday nearest December 31", sector=HEALTH),
+]}
 
 DEMO_COMPANY = Company(
     "DEMO",
@@ -39,6 +55,7 @@ DEMO_COMPANY = Company(
     None,
     "52/53-week year ending the Saturday nearest January 31 (synthetic)",
     synthetic=True,
+    sector="Synthetic demo",
 )
 
 

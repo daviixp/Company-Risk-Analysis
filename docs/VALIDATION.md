@@ -1,13 +1,15 @@
 # Manual validation worksheet
 
-**Status: 4 company-years checked (Apple FY2024 and FY2025, Walmart FY2025 and FY2026). Microsoft, Coca-Cola and
-Nike are NOT manually checked yet.** A passing test suite is not the same thing as this worksheet, and neither one is
-an audit.
+**Status: 10 company-years checked against the filed financial statements, zero differences.**
+Apple FY2024–25, Walmart FY2025–26, Microsoft FY2025–26, Coca-Cola 2024–25, Nike FY2025–26. The ten other supported
+companies (Alphabet, Meta, NVIDIA, Amazon, Costco, Home Depot, PepsiCo, P&G, McDonald's, J&J) passed the automated
+gate (5 verified 10-Ks, no conflicting facts) but are **not hand-checked yet**. A passing test suite is not an audit.
 
 | | Apple | Walmart | Microsoft | Coca-Cola | Nike |
 |---|---|---|---|---|---|
-| Manually checked | FY2024, FY2025 | FY2025, FY2026 | pending | pending | pending |
-| Why chosen | Reports `Liabilities` directly; 52/53-week year | Does **not** tag total liabilities, so it tests the derivation | | | |
+| Checked years | FY2024, FY2025 | FY2025, FY2026 | FY2025, FY2026 | 2024, 2025 | FY2025, FY2026 |
+| Why chosen | Tags `Liabilities`; 52/53-week year | No total-liabilities tag (derivation) | June year end; tags `Liabilities` | Derivation incl. NCI; finance-lease-free debt | Derivation without NCI tag |
+| v1.1 free cash flow + debt checked | FY2025 | FY2025, FY2026 | FY2025, FY2026 | 2024, 2025 | FY2025, FY2026 |
 
 ## Method
 
@@ -111,18 +113,65 @@ App derivation: 284,668 - 105,887 - 293 = **178,488**. Hand calculations: curren
 
 ## Results and resolution
 
-- 40 of 40 selected inputs matched the filed statements exactly; 28 of 28 hand-calculated ratios matched to 4
-  decimals. Differences found: **none**, so no resolution was needed.
+- Apple and Walmart (v1.0 inputs): 40 of 40 selected inputs matched exactly; 28 of 28 hand-calculated ratios matched
+  to 4 decimals. Microsoft, Coca-Cola, Nike and the v1.1 free-cash-flow and debt figures: every value in the tables
+  below matched exactly. Differences found: **none**, so no resolution was needed.
 - Confirmed by inspection: Walmart presents no "Total liabilities" line, which is why the XBRL tag is absent and the
   derivation is necessary. Excluding redeemable noncontrolling interest (271 / 293) matters: without it the derived
   value would be overstated by that amount.
 
+## Methodology v1.1 additions: free cash flow and total debt
+
+Same method; values in USD millions. Apple FY2024 and Walmart figures come from the statements read above.
+
+| Company / FYE | Capex (filed = app) | FCF = OCF − capex | Debt components on the balance sheet | Total debt (app) |
+|---|---|---|---|---|
+| Apple FY2025 | 12,715 | 111,482 − 12,715 = **98,767** ✓ | commercial paper 7,979 + term debt current 12,350 + term debt 78,328 | **98,657** ✓ |
+| Walmart FY2025 | 23,783 | 36,443 − 23,783 = **12,660** ✓ | short-term borrowings 3,068 + LTD due within a year 2,598 + LTD 33,401 | **39,067** ✓ |
+| Walmart FY2026 | 26,642 | 41,565 − 26,642 = **14,923** ✓ | 6,596 + 3,542 + 34,624 | **44,762** ✓ |
+
+Walmart's lease obligations (operating and finance) are on separate lines and correctly excluded from debt.
+
+## Microsoft, Coca-Cola, Nike (checked 2026-11-30)
+
+Read from each company's **latest** 10-K (current and prior-year columns) via EDGAR's rendered statements:
+Microsoft `0001193125-26-323660` (R2 income, R4 balance sheet, R6 cash flows), Coca-Cola `0001628280-26-010047`
+(R3, R5, R7), Nike `0000320187-26-000088` (R3, R5, R7). The app takes each prior year from that year's own 10-K; no
+restatement was detected for these items, so the prior-year comparative column is a valid check (stated here so the
+method is transparent).
+
+| Line item ($M) | MSFT FY2026 | MSFT FY2025 | KO 2025 | KO 2024 | NKE FY2026 | NKE FY2025 |
+|---|---|---|---|---|---|---|
+| Revenue | 331,839 | 281,724 | 47,941 | 47,061 | 46,398 | 46,309 |
+| Net income (parent) | 133,749 | 101,832 | 13,107 | 10,631 | 3,108 | 3,219 |
+| Operating cash flow | 182,935 | 136,162 | 7,408 | 6,805 | 2,868 | 3,698 |
+| Capex | 115,948 | 64,551 | 2,112 | 2,064 | 684 | 430 |
+| Current assets | 207,710 | 191,131 | 31,044 | 25,997 | 24,603 | 23,362 |
+| Current liabilities | 168,825 | 141,218 | 21,281 | 25,249 | 12,547 | 10,566 |
+| Cash and equivalents | 20,935 | 30,242 | 10,270 | 10,828 | 7,563 | 7,464 |
+| Total assets | 758,376 | 619,003 | 104,816 | 100,549 | 38,410 | 36,579 |
+| Total liabilities | 315,989 (tagged) | 275,524 (tagged) | 104,816 − 34,275 = **70,541** | 100,549 − 26,372 = **74,177** | 38,410 − 14,865 = **23,545** | 36,579 − 13,213 = **23,366** |
+| Shareholders' equity (parent) | 442,387 | 343,479 | 32,169 | 24,856 | 14,865 | 13,213 |
+| Short-term debt | none on BS | none on BS | loans and notes payable 1,551 | 1,499 | none on BS | 5 (own 10-K tag) |
+| Current LTD + LTD | 9,227 + 31,067 | 2,999 + 40,152 | 1,822 + 42,119 | 648 + 42,375 | 2,000 + 5,942 | 0 + 7,961 |
+| **Total debt** | **40,294** | **43,151** | **45,492** | **44,522** | **7,942** | **7,966** |
+
+Every value above equals the app's value exactly (printed with `python -m cra analyze <TICKER> --facts`).
+Coca-Cola and Nike present no "Total liabilities" line, which is why the engine derives it; the derivation uses the
+statement's own totals (total liabilities and equity minus total equity). Coca-Cola's equity line used for the
+derivation includes noncontrolling interests (2,106 and 1,516), while debt-to-equity uses parent equity.
+
+Spot-checked ratios (hand vs app, 4 d.p.): MSFT FY2026 debt/equity 40,294 / 442,387 = **0.0911** ✓; KO 2024 FCF
+margin 4,741 / 47,061 = **0.1007** ✓; KO 2024 OCF / net income 6,805 / 10,631 = **0.640** ✓ (weak cash conversion
+flag); NKE FY2025 net margin 3,219 / 46,309 = **0.0695** ✓.
+
 ## Pending (not performed)
 
-| Company | Years | Notes for whoever does it |
-|---|---|---|
-| Microsoft | any two | Fiscal year ends June 30; tags `Liabilities` directly |
-| Coca-Cola | 2024, 2025 | Derived liabilities (uses equity incl. NCI). Check OCF: the 2024 weak-cash-conversion flag (0.64x) is the most interesting real signal in the five companies |
-| Nike | 2025, 2026 | Derived liabilities with the "no NCI tag" assumption; confirm Nike has no noncontrolling interest on its balance sheet |
+| Company | Notes for whoever does it |
+|---|---|
+| Alphabet, McDonald's | The engine flags a mismatch between their current + noncurrent debt split and their own `LongTermDebt` tag. Check the debt footnote before relying on total debt. |
+| Home Depot | Long-term debt tags include finance leases (disclosed); confirm against the balance sheet. |
+| P&G | Cash is unavailable for 2022–2025 because P&G tagged only cash including restricted cash. Confirm on the balance sheet. |
+| All others | Same method as above: one latest 10-K, three statements. |
 
 Reviewer (student) re-performed row: ________  Date: ________

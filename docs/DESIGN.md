@@ -1,61 +1,64 @@
 # Design system
 
-**Direction:** a calm financial research workspace. Near-white canvas with cool-grey depth, frosted navigation and
-header, solid white surfaces for dense data, graphite type, and a single blue accent reserved for actions and
-selection. Clarity before decoration.
+**Direction:** calm, precise, quietly confident. Apple-style restraint applied to financial research: large display
+type, generous whitespace, hairlines instead of boxes, one accent color, numbers set in tabular figures, and frosted
+navigation over solid data surfaces. Light and dark follow the operating system.
 
-| Before | After |
+| Light | Dark |
 |---|---|
-| ![before](design/before-overview.jpg) | ![after](design/after-overview.jpg) |
+| ![light](design/overview-light.jpg) | ![dark](design/overview-dark.jpg) |
 
-More: [evidence dialog](design/after-evidence-dialog.jpg) · [review, synthetic demo](design/after-review-demo.jpg) ·
-[390px mobile](design/after-mobile.jpg). Screenshots come from the in-app browser at reduced resolution.
-
-## Where styling lives
-
-| Layer | File | Holds |
+| Evidence sheet | Compare | Mobile |
 |---|---|---|
-| Streamlit theme | `.streamlit/config.toml` | Canvas, text, accent, borders, radius, font stacks, heading scale |
-| Scoped CSS | `ui/theme.css` | Tokens as CSS variables, frosted surfaces, navigation list, KPI strip, evidence panel, responsive rules |
-| Chart style | `ui/theme.py` | Plotly layout: light grid, explicit units, zero baselines, graphite series with dash patterns |
-| Components | `ui/components.py` | Header, findings, KPI strip, evidence panel and dialog, review list, coverage, charts |
-| Views | `ui/views.py` | Overview, Trends, Review, Evidence, Memo, Methodology |
+| ![evidence](design/evidence-sheet.jpg) | ![compare](design/compare.jpg) | ![mobile](design/mobile.jpg) |
 
-CSS hooks, in order of preference: our own `.cra-*` classes on HTML we render, Streamlit's documented per-key
-classes (`.st-key-<key>`) on keyed containers and widgets, then `data-testid` attributes where nothing else exists.
-Generated class names are never targeted.
+History: [v1 Streamlit interface](design/v1-streamlit.jpg). Screenshots come from the in-app browser at reduced
+resolution.
 
-## Tokens
+## Structure
 
-| Token | Value | Use |
-|---|---|---|
-| Canvas | `#F5F5F7` | Page background |
-| Surface | `#FFFFFF` | Data surfaces, memo paper |
-| Text | `#1D1D1F` | Primary text, values |
-| Secondary | `#5E5E66` | Labels, captions (6.2:1 on white) |
-| Accent | `#0066CC` | Actions and selection only (5.6:1 on white) |
-| Review | `#8A4A00` on `#FFF4E3` | Fired rules, derived-value and assumption callouts |
-| Adverse | `#B3261E` on `#FDEDEC` | Failures, rejected citations |
-| Glass | `rgba(250,250,252,.72)` + `blur(20px) saturate(180%)` | Sidebar, top bar, sticky header; solid fallback without backdrop-filter |
-| Radius | 18 / 12 / 8 px | Surfaces / tiles / controls |
-| Spacing | 4, 8, 12, 16, 24, 32 px | Everything |
-| Motion | 160 ms, `cubic-bezier(.2,.8,.2,1)` | Hover and selection; off under `prefers-reduced-motion` |
+- **Top bar (frosted, global):** brand, company switcher (⌘K / Ctrl+K command palette), Compare, Methodology,
+  settings.
+- **Company hero:** sector and CIK, a large display name, data-mode pill (live SEC or synthetic), fiscal years, latest
+  10-K filing date and retrieval time as separate facts.
+- **Section bar (frosted, sticky, full-bleed):** Overview · Trends · Flags · Evidence · Memo, with one blue primary
+  action, Export.
+- **Evidence sheet:** opens from any number, anywhere. Solid surface (dense data reads best on solid), focus
+  trapped, Esc closes, focus returns to the trigger.
+
+## Tokens (web/src/styles.css)
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--bg` | `#fbfbfd` | `#000000` | Canvas |
+| `--surface` | `#ffffff` | `#161617` | Panels, sheet, KPI grid |
+| `--text` | `#1d1d1f` | `#f5f5f7` | Primary text and values |
+| `--text-2` | `#6e6e73` (5.0:1) | `#a1a1a6` (7.4:1) | Labels and captions |
+| `--accent` | `#0071e3` (4.6:1) | `#2997ff` | Actions and selection only |
+| `--review` | `#a14f00` on `#fff5e6` | `#ffb340` | Fired rules, derived values, assumptions |
+| `--adverse` | `#c4161c` | `#ff6961` | Failures, rejected citations |
+| `--series-1..3` | graphite → light grey | light → dark grey | Chart series (blue stays reserved) |
+| Radius | 20 / 14 / 10 px | | Panels / tiles / controls |
+| Motion | 200–340 ms, ease and spring curves | | Off under `prefers-reduced-motion` |
+
+Type: the system stack (`-apple-system`, SF Pro on Apple devices, Segoe UI Variable on Windows). No fonts are
+downloaded or bundled. Display sizes use tight negative tracking; body is 17 px.
 
 ## Rules
 
-- Color always comes with text or a symbol (`▲ Review`, `? Not evaluable`). Green is not used: no change in this
-  app is defined as "favourable", and no flag is not proof of safety.
-- Changes are shown in **pp** for margins and shares, **x** for multiples, and **%** for growth. No arrow is shown
+- Color always comes with text or a symbol (▲ fired, – did not fire, ? not evaluable). Green is never used: no
+  metric change is defined as "good", and no flag is not proof of safety.
+- Changes are shown in **pp** for margins and shares, **×** for multiples, and **%** for growth. No arrow appears
   when the prior-year comparison is invalid.
-- Charts: dollars, percentages and multiples never share an axis; scales start at zero; gaps mean unavailable.
+- Charts are hand-drawn SVG: zero baselines, hairline grids, units on every axis, gaps for missing years, dash
+  patterns so series don't rely on color, and a hidden data table for screen readers.
 - Caveats (derived values, assumptions, conflicts) are visible callouts, never tooltips.
-- Synthetic data is labelled in the sticky header and the sidebar on every view.
-- Navigation is a real `st.radio` (keyboard and screen-reader semantics) styled as a list; `?view=` deep-links.
-- The evidence dialog is Streamlit's `st.dialog`, which traps focus, closes on Esc, and returns focus to the trigger.
+- The synthetic company is labelled in the hero on every view and never links to the SEC.
+- Every interactive element is a real `button`, `a`, `input` or `select`, with a visible focus ring.
 
-## Known limits
+## Verified in a browser
 
-- Light theme only. Streamlit's settings menu can still switch to dark, which this stylesheet does not target.
-- `st.html` in Streamlit 1.67 drops style-only content, so the stylesheet loads through
-  `st.markdown(unsafe_allow_html=True)` from this repo's own file (never user or model input).
-- Inline SVG is sanitized, so the brand mark is drawn with a CSS mask.
+1440 px light and dark, 375 px mobile (no horizontal overflow), evidence sheet focus and Esc behavior, Compare with
+all fifteen companies. A real bug was found and fixed this way: the API served `index.html` with default caching, so
+browsers kept loading old builds. It now sends `Cache-Control: no-cache` for the shell and `immutable` for
+fingerprinted assets.

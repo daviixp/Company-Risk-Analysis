@@ -25,3 +25,7 @@ exports/
 Thumbs.db
 .vscode/
 .idea/
+
+# Frontend
+web/node_modules/
+# web/dist is committed on purpose: `python -m api` serves it, so running the app needs no Node toolchain.

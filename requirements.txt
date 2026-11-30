@@ -1,10 +1,11 @@
-# Runtime
-streamlit>=1.40,<2
+﻿# Runtime
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
 pandas>=2.2,<3
-plotly>=5.24,<7
 requests>=2.32,<3
 python-dotenv>=1.0,<2
 anthropic>=0.75,<1
 
 # Tests
 pytest>=8.3,<10
+httpx2>=2,<3

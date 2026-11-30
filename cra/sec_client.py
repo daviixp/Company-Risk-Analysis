@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import threading
 import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -69,6 +70,7 @@ class SecClient:
         self.session = session or requests.Session()
         self.min_interval, self.timeout, self.max_retries, self.backoff = min_interval, timeout, max_retries, backoff
         self._sleep, self._clock, self._last = sleep, clock, None
+        self._lock = threading.Lock()  # the API serves requests on threads; pacing must stay global
 
     # -- cache ---------------------------------------------------------------------------------------
     def _paths(self, url: str) -> tuple[Path, Path]:
@@ -111,6 +113,10 @@ class SecClient:
         self._last = self._clock()
 
     def get_json(self, url: str, use_cache: bool = True) -> FetchResult:
+        with self._lock:
+            return self._get_json(url, use_cache)
+
+    def _get_json(self, url: str, use_cache: bool) -> FetchResult:
         if use_cache and (hit := self._read_cache(url)):
             return hit
         headers = {"User-Agent": self.user_agent, "Accept-Encoding": "gzip, deflate"}

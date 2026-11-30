@@ -189,3 +189,69 @@ def test_window_keeps_latest_years_ascending(cf):
         cf.annual(f"A{y}", f"{y}-01-01", f"{y}-12-31", f"{y + 1}-02-20")
     periods, _, _, _ = run(cf, years=3)
     assert periods == [date(2023, 12, 31), date(2024, 12, 31), date(2025, 12, 31)]
+
+
+# ---------------------------------------------------------------- v1.1: free cash flow and total debt
+
+def test_free_cash_flow_is_ocf_minus_capex_from_same_filing(cf):
+    cf.annual("A1", "2024-01-01", "2024-12-31", "2025-02-20", ocf=500)
+    cf.add("PaymentsToAcquirePropertyPlantAndEquipment", 120, "A1", "2024-12-31", "2024-01-01")
+    _, _, facts, _ = run(cf)
+    f = facts[("free_cash_flow", date(2024, 12, 31))]
+    assert f.value == 380 and f.derived and "F:capex:2024-12-31" in f.derived_from
+
+
+def test_free_cash_flow_missing_when_capex_missing(cf):
+    cf.annual("A1", "2024-01-01", "2024-12-31", "2025-02-20")
+    _, _, facts, _ = run(cf)
+    f = facts[("free_cash_flow", date(2024, 12, 31))]
+    assert f.status == "missing" and f.value is None  # never treated as zero capex
+
+
+def test_productive_assets_capex_tag_is_noted(cf):
+    cf.annual("A1", "2024-01-01", "2024-12-31", "2025-02-20", ocf=500)
+    cf.add("PaymentsToAcquireProductiveAssets", 100, "A1", "2024-12-31", "2024-01-01")
+    _, _, facts, _ = run(cf)
+    assert any("intangible" in n for n in facts[("free_cash_flow", date(2024, 12, 31))].notes)
+
+
+def test_debt_prefers_company_current_total_over_overlapping_components(cf):
+    # Johnson & Johnson pattern: short-term borrowings already include current maturities.
+    cf.annual("A1", "2024-01-01", "2024-12-31", "2025-02-20")
+    for tag, v in (("DebtCurrent", 85), ("ShortTermBorrowings", 85), ("LongTermDebtCurrent", 20),
+                   ("LongTermDebtNoncurrent", 400)):
+        cf.add(tag, v, "A1", "2024-12-31")
+    _, _, facts, _ = run(cf)
+    assert facts[("total_debt", date(2024, 12, 31))].value == 485  # not 505
+
+
+def test_debt_short_term_uses_broad_tag_not_component(cf):
+    # Coca-Cola pattern: loans and notes payable (total) and commercial paper (a component of it).
+    cf.annual("A1", "2024-01-01", "2024-12-31", "2025-02-20")
+    for tag, v in (("NotesAndLoansPayable", 155), ("CommercialPaper", 150), ("LongTermDebtCurrent", 18),
+                   ("LongTermDebtNoncurrent", 400)):
+        cf.add(tag, v, "A1", "2024-12-31")
+    _, _, facts, _ = run(cf)
+    assert facts[("total_debt", date(2024, 12, 31))].value == 155 + 18 + 400
+
+
+def test_debt_split_cross_check_flags_mismatch(cf):
+    cf.annual("A1", "2024-01-01", "2024-12-31", "2025-02-20")
+    for tag, v in (("LongTermDebtCurrent", 72), ("LongTermDebtNoncurrent", 3997), ("LongTermDebt", 3997)):
+        cf.add(tag, v, "A1", "2024-12-31")
+    _, _, _, issues = run(cf)
+    assert any(i.category == "reconciliation" and i.line_item == "total_debt" for i in issues)
+
+
+def test_lease_inclusive_debt_tag_is_disclosed(cf):
+    cf.annual("A1", "2024-01-01", "2024-12-31", "2025-02-20")
+    cf.add("LongTermDebtAndCapitalLeaseObligations", 4634, "A1", "2024-12-31")
+    _, _, facts, _ = run(cf)
+    assert any("includes finance lease" in n for n in facts[("total_debt", date(2024, 12, 31))].notes)
+
+
+def test_debt_unavailable_without_long_term_debt(cf):
+    cf.annual("A1", "2024-01-01", "2024-12-31", "2025-02-20")
+    cf.add("ShortTermBorrowings", 50, "A1", "2024-12-31")
+    _, _, facts, _ = run(cf)
+    assert facts[("total_debt", date(2024, 12, 31))].status == "missing"

@@ -57,6 +57,26 @@ it from the balance-sheet identity in the same filing (total liabilities and equ
 noncontrolling interests minus temporary equity). I validated Walmart by adding up the balance-sheet lines by hand,
 which matched to the million. For Apple and Microsoft, the identity reproduces their reported total exactly.
 
+**How do you calculate debt when companies tag it differently?** Borrowings only: current debt plus long-term debt,
+excluding leases. I prefer the company's own "total current debt" tag when it exists, because summing components can
+double count: Johnson & Johnson's short-term borrowings already include current maturities. Coca-Cola reports a broad
+"loans and notes payable" line and commercial paper inside it, so I take the broad tag and never add both. When a
+component is missing I say "assumed none" in the evidence, and when the company's current + noncurrent split
+disagrees with its own long-term-debt total (Alphabet, McDonald's), the app shows a warning instead of hiding it.
+
+**Free cash flow?** Operating cash flow minus capital expenditures from the same filing. Some companies (Amazon,
+NVIDIA, PepsiCo) tag capex as "productive assets", which can include intangibles; the evidence says so. NVIDIA used a
+company-specific tag in two years, so free cash flow is shown as unavailable there rather than guessed.
+
+**How did you choose the fifteen companies?** Large US non-financial filers across five sectors. Each had to pass an
+automated admission gate (five verified 10-Ks, no conflicting facts, liabilities reconcile, core inputs present),
+which runs as a test. I excluded Caterpillar: its captive finance arm makes the balance sheet partly a lender's, which
+needs a different framework, like banks.
+
+**Comparing companies with different fiscal years?** Each is measured at its own latest fiscal year end, and the
+table shows it. Walmart's year ends in January, Microsoft's in June, Apple's in September. That's up to eleven months
+apart, which matters in a fast-moving year, so I make it visible rather than pretend the columns line up.
+
 ## 3. Deterministic calculations vs LLM interpretation
 
 **Why doesn't the AI calculate anything?** LLMs can produce plausible but wrong arithmetic, and there's no audit
@@ -82,6 +102,11 @@ commentary can't be shown for a new one.
 - **Manual validation**: four company-years checked against the filed statements (`docs/VALIDATION.md`).
 - What tests don't prove: that XBRL matches the PDF text, or that the interpretation is right.
 
+**Why React and an API instead of Streamlit?** I started in Streamlit because it was fast to prototype. It limited
+the interface (widget styling, full-page reruns), so I moved the presentation to React + TypeScript behind a small
+FastAPI layer. The financial engine didn't change at all, which is the point of keeping calculations separate:
+the same tests cover it either way, and the API has its own contract tests.
+
 ## 5. Limitations and trade-offs
 
 | Choice | Benefit | Cost |
@@ -99,4 +124,6 @@ commentary can't be shown for a new one.
 3. How is total liabilities derived for Walmart, and how did you check it?
 4. What does "not evaluable" mean, and why isn't it a pass?
 5. How do you know the AI's citations are real, and why isn't that enough?
-6. What would you build next, and what data would you need to trust it?
+6. Why can adding short-term borrowings and the current portion of long-term debt double count?
+7. Why does the Compare page show each company's fiscal year end?
+8. What would you build next, and what data would you need to trust it?

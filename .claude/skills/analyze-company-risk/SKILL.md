@@ -1,12 +1,13 @@
 ---
 name: analyze-company-risk
-description: Run the established Company Risk Analyst workflow for one supported company (AAPL, MSFT, WMT, KO, NKE) or the synthetic DEMO company, then summarize what changed, which rules fired, coverage gaps, and data-quality issues with evidence ids. Use when asked to analyze, screen, or review a company in this repo.
+description: Run the established Company Risk Analyst workflow for one supported company (any of the 15 tickers in cra/companies.py) or the synthetic DEMO company, then summarize what changed, which rules fired, coverage gaps, and data-quality issues with evidence ids. Use when asked to analyze, screen, or review a company in this repo.
 argument-hint: "[TICKER or DEMO] [years 3-5]"
 ---
 
 Analyze `$ARGUMENTS` with the project's deterministic pipeline. Never compute ratios yourself; the code does that.
 
-1. Parse the arguments: ticker (default `DEMO`), years (default 5). Supported: AAPL, MSFT, WMT, KO, NKE, DEMO.
+1. Parse the arguments: ticker (default `DEMO`), years (default 5). Supported: AAPL, MSFT, GOOGL, META, NVDA, AMZN, WMT,
+   COST, HD, KO, PEP, PG, NKE, MCD, JNJ, and DEMO.
    Anything else (banks, insurers, foreign filers) is out of scope: say so and stop.
 2. Run from the repo root (Windows PowerShell shown; use `.venv/bin/python` on macOS/Linux):
    - Demo: `.\.venv\Scripts\python.exe -m cra demo --memo --out exports/DEMO_bundle.zip`
