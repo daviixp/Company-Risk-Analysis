@@ -26,7 +26,7 @@
 
 ## Blocked
 
-- Git commits: no Git author identity is configured on this machine. Set one (see README) before the first commit.
+- Nothing blocked. (Git identity was set and v1 committed on 2026-11-30.)
 
 ## Next (prioritized)
 
