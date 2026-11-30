@@ -1,0 +1,81 @@
+"""Supported companies and SEC link builders.
+
+CIKs were verified against the SEC's official mapping (https://www.sec.gov/files/company_tickers.json)
+on 2026-11-30; `verify_ciks` re-checks them and `tests/live/` runs it against the live file.
+Banks, insurers, and foreign filers are deliberately excluded: their statements need different metrics.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+SEC_TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"
+
+
+@dataclass(frozen=True)
+class Company:
+    ticker: str
+    name: str
+    cik: int | None  # None for the synthetic demo company
+    fiscal_year_note: str
+    synthetic: bool = False
+
+    @property
+    def cik10(self) -> str:
+        return f"{self.cik:010d}" if self.cik is not None else ""
+
+
+SUPPORTED: dict[str, Company] = {
+    "AAPL": Company("AAPL", "Apple Inc.", 320193, "52/53-week year ending the last Saturday of September"),
+    "MSFT": Company("MSFT", "Microsoft Corporation", 789019, "Fiscal year ends June 30"),
+    "WMT": Company("WMT", "Walmart Inc.", 104169, "Fiscal year ends January 31"),
+    "KO": Company("KO", "The Coca-Cola Company", 21344, "Fiscal year ends December 31"),
+    "NKE": Company("NKE", "NIKE, Inc.", 320187, "Fiscal year ends May 31"),
+}
+
+DEMO_COMPANY = Company(
+    "DEMO",
+    "Fernwood Provisions Co. (fictional, synthetic data)",
+    None,
+    "52/53-week year ending the Saturday nearest January 31 (synthetic)",
+    synthetic=True,
+)
+
+
+def verify_ciks(sec_tickers_json: dict) -> list[str]:
+    """Compare SUPPORTED against the SEC ticker file. Returns a list of problems (empty = all verified)."""
+    by_ticker = {row["ticker"]: row for row in sec_tickers_json.values()}
+    problems = []
+    for t, c in SUPPORTED.items():
+        row = by_ticker.get(t)
+        if row is None:
+            problems.append(f"{t}: not found in SEC ticker file")
+        elif int(row["cik_str"]) != c.cik:
+            problems.append(f"{t}: configured CIK {c.cik} but SEC lists {row['cik_str']}")
+    return problems
+
+
+# --- SEC URL builders. Never called for synthetic companies, so the demo can't produce fake SEC links. ---
+
+def filing_index_url(cik: int, accession: str) -> str:
+    return f"https://www.sec.gov/Archives/edgar/data/{cik}/{accession.replace('-', '')}/{accession}-index.htm"
+
+
+def primary_document_url(cik: int, accession: str, primary_document: str) -> str:
+    return f"https://www.sec.gov/Archives/edgar/data/{cik}/{accession.replace('-', '')}/{primary_document}"
+
+
+def inline_viewer_url(cik: int, accession: str, primary_document: str) -> str:
+    return f"https://www.sec.gov/ix?doc=/Archives/edgar/data/{cik}/{accession.replace('-', '')}/{primary_document}"
+
+
+def concept_api_url(cik: int, taxonomy: str, tag: str) -> str:
+    return f"https://data.sec.gov/api/xbrl/companyconcept/CIK{cik:010d}/{taxonomy}/{tag}.json"
+
+
+def companyfacts_url(cik: int) -> str:
+    return f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
+
+
+def submissions_url(cik: int) -> str:
+    return f"https://data.sec.gov/submissions/CIK{cik:010d}.json"
