@@ -14,7 +14,12 @@ Streamlit UI over a deterministic Python package. Optional Claude commentary exp
 ## Architecture
 
 `sec_client` -> `pipeline` -> `extraction` (facts with provenance) -> `metrics` -> `rules` -> `memo` / `export`;
-`ai` reads finished results only. `app.py` renders and holds no financial logic. `cra/` must never import Streamlit.
+`ai` reads finished results only. `app.py` wires loading, sidebar, header and routing; `ui/` renders (components,
+views, theme). Neither holds financial logic. `cra/` must never import Streamlit.
+
+UI rules (see `docs/DESIGN.md`): style via `ui/theme.css` tokens; hook CSS on `.cra-*`, `.st-key-<key>`, then
+`data-testid`, never generated classes. Blue = actions/selection only; status color always paired with text.
+Restart the server after editing `ui/*.py` or `config.toml` (CSS edits apply on rerun).
 
 ## Calculation rules (do not weaken without updating tests and METHODOLOGY_VERSION in `cra/__init__.py`)
 

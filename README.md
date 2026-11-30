@@ -8,6 +8,8 @@ profitability, and cash-generation metrics with a deterministic engine, runs tra
 trace **every number** back to its XBRL tag, fiscal dates, filing accession, and a calculation you can reproduce by
 hand. An optional Claude feature explains the verified results. It never calculates them.
 
+![Overview](docs/design/after-overview.jpg)
+
 It is a junior analyst's research workstation, not a rating tool: it does not issue credit ratings, predict
 bankruptcy, or make investment recommendations.
 
@@ -120,6 +122,7 @@ in isolation. `app.py` only renders.
 | `cra/memo.py`, `cra/export.py` | Deterministic memo; CSV/JSON/zip bundle |
 | `cra/ai.py` | Bounded payload, structured output, citation validation, cache |
 | `scripts/build_demo_data.py` | Reproducible synthetic dataset |
+| `ui/` + `.streamlit/config.toml` | Presentation only: design tokens, scoped CSS, components, views ([docs/DESIGN.md](docs/DESIGN.md)) |
 
 ## Metrics
 
@@ -145,7 +148,7 @@ code uses.
 
 | | Status |
 |---|---|
-| Offline test suite | 74 passed, including 2 headless UI tests (run 2026-11-30) |
+| Offline test suite | 80 passed, including 8 headless UI tests that render every view (run 2026-11-30) |
 | Live SEC tests | 7 passed (run 2026-11-30) |
 | Mutation check | Breaking the 53-week window, conflict handling, or missing-value handling makes 3-31 tests fail |
 | Manual validation | 4 company-years checked against filed statements: 40/40 inputs and 28/28 ratios match ([worksheet](docs/VALIDATION.md)). MSFT, KO, NKE pending |
@@ -162,6 +165,7 @@ code uses.
 ## More
 
 - [docs/VALIDATION.md](docs/VALIDATION.md): manual validation worksheet
+- [docs/DESIGN.md](docs/DESIGN.md): design system, before/after screenshots
 - [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md): two-minute demo
 - [docs/INTERVIEW_GUIDE.md](docs/INTERVIEW_GUIDE.md): how to defend the design
 - [docs/RESUME_BULLETS.md](docs/RESUME_BULLETS.md): honest resume drafts

@@ -13,7 +13,8 @@
 - [x] Streamlit workstation: Overview, Trends, Review flags, Evidence, Memo, Methodology
 - [x] Exports: zip bundle, JSON, CSV, memo
 - [x] CLI and four project skills
-- [x] 74 offline tests passing (incl. headless UI); 7 live SEC tests passing; mutation check performed
+- [x] 80 offline tests passing (incl. 8 headless UI); 7 live SEC tests passing; mutation check performed
+- [x] UI redesign: design tokens, frosted navigation, evidence dialog, container-query responsive layout (checked at 1440/1024/768/375 px)
 - [x] Manual validation: Apple FY2024-25, Walmart FY2025-26 (40/40 inputs match)
 
 ## Done, not fully verified

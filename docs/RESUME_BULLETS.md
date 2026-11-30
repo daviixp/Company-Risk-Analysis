@@ -20,5 +20,5 @@ measured. Never add impact you didn't observe (time saved, users, accuracy beyon
 Notes:
 - Option A's "40 inputs across 4 company-years" is true as of 2026-11-30 (`docs/VALIDATION.md`). Update it if you
   validate more.
-- Replace [N] with the current count from `pytest` (74 offline tests on 2026-11-30).
+- Replace [N] with the current count from `pytest` (80 offline tests on 2026-11-30).
 - Don't claim the AI feature was used in production or evaluated for accuracy. It has not been.
